@@ -3,7 +3,7 @@
   const status = document.querySelector("#downloadStatus");
   if (!button || !status) return;
 
-  const expectedSha256 = "B5C7C2CF33EAF1203EFCD030729F5C82A3E9EE8BD0A4F4FFC5E715F32AC15D76";
+  const expectedSha256 = "7F5369BFD9F37EC11580E4452D2CE54A7C9AFBBB6C37364A15494F3C8831B24C";
   const toHex = (buffer) => Array.from(new Uint8Array(buffer),
     (byte) => byte.toString(16).padStart(2, "0")).join("").toUpperCase();
 
@@ -15,13 +15,11 @@
     status.textContent = "Готовим архив…";
 
     try {
-      const chunks = ["001", "002", "003"];
+      const chunks = ["001", "002", "003", "004"];
       const responses = await Promise.all(chunks.map((part) =>
-        fetch(`downloads/RobloxAI_Studio_Local_3.1.zip.b64.${part}`)
+        fetch(`downloads/RobloxAI_Studio_Local_3.2.zip.b64.${part}`)
       ));
-      if (responses.some((response) => !response.ok)) {
-        throw new Error("download unavailable");
-      }
+      if (responses.some((response) => !response.ok)) throw new Error("download unavailable");
 
       const encodedParts = await Promise.all(responses.map((response) => response.text()));
       const encoded = encodedParts.join("").replace(/\s/g, "");
@@ -37,7 +35,7 @@
       const url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
       const download = document.createElement("a");
       download.href = url;
-      download.download = "RobloxAI_Studio_Local_3.1.zip";
+      download.download = "RobloxAI_Studio_Local_3.2.zip";
       document.body.append(download);
       download.click();
       download.remove();
@@ -51,3 +49,4 @@
     }
   });
 })();
+
