@@ -9,9 +9,13 @@
     status.textContent = "Готовим архив…";
 
     try {
-      const response = await fetch(button.getAttribute("href"));
-      if (!response.ok) throw new Error("download unavailable");
-      const encoded = (await response.text()).replace(/\s/g, "");
+      const chunks = ["001", "002", "003"];
+      const encodedParts = await Promise.all(chunks.map(async (part) => {
+        const response = await fetch(`downloads/RobloxAI_Studio_Local_3.1.zip.b64.${part}`);
+        if (!response.ok) throw new Error("download unavailable");
+        return response.text();
+      }));
+      const encoded = encodedParts.join("").replace(/\s/g, "");
       const binary = atob(encoded);
       const bytes = new Uint8Array(binary.length);
       for (let index = 0; index < binary.length; index += 1) {
@@ -25,7 +29,7 @@
       document.body.append(download);
       download.click();
       download.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       status.textContent = "Загрузка началась.";
     } catch {
       status.textContent = "Не удалось скачать архив. Попробуй ещё раз или открой инструкцию.";
